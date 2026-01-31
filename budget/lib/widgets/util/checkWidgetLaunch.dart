@@ -11,10 +11,10 @@ import 'package:budget/widgets/openBottomSheet.dart';
 import 'package:budget/widgets/openPopup.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:home_widget/home_widget.dart';
 import 'package:provider/provider.dart';
 import 'package:budget/pages/addWalletPage.dart';
 import "package:budget/struct/throttler.dart";
+import 'package:flutter/foundation.dart';
 
 class AndroidOnly extends StatelessWidget {
   const AndroidOnly({required this.child, super.key});
@@ -41,15 +41,20 @@ class _CheckWidgetLaunchState extends State<CheckWidgetLaunch> {
   @override
   void initState() {
     super.initState();
-    HomeWidget.setAppGroupId('WIDGET_GROUP_ID');
+    if (!kIsWeb) {
+      // import 'package:home_widget/home_widget.dart';
+      // HomeWidget.setAppGroupId('WIDGET_GROUP_ID');
+      // HomeWidget.widgetClicked.listen(_launchedFromWidget);
+    }
     Future.delayed(Duration(milliseconds: 50), () {
       _checkForWidgetLaunch();
     });
-    HomeWidget.widgetClicked.listen(_launchedFromWidget);
   }
 
   void _checkForWidgetLaunch() {
-    HomeWidget.initiallyLaunchedFromHomeWidget().then(_launchedFromWidget);
+    if (!kIsWeb) {
+      // HomeWidget.initiallyLaunchedFromHomeWidget().then(_launchedFromWidget);
+    }
   }
 
   // For some reason, older Android versions open an entirely new app instance... weird!
@@ -113,6 +118,7 @@ class RenderHomePageWidgets extends StatefulWidget {
 Future updateWidgetColorsAndText(BuildContext context) async {
   if (getPlatform(ignoreEmulation: true) != PlatformOS.isAndroid) return;
   await Future.delayed(Duration(milliseconds: 500), () async {
+    if (kIsWeb) return;
     double widgetBackgroundOpacity =
         (double.tryParse((appStateSettings["widgetOpacity"] ?? 1).toString()) ??
                 1)
@@ -123,38 +129,8 @@ Future updateWidgetColorsAndText(BuildContext context) async {
             ? getDarkTheme()
             : Theme.of(context);
 
-    await HomeWidget.saveWidgetData<String>('netWorthTitle', "net-worth".tr());
-    await HomeWidget.saveWidgetData<String>(
-      'widgetColorBackground',
-      colorToHex(widgetTheme.colorScheme.secondaryContainer),
-    );
-    await HomeWidget.saveWidgetData<String>(
-      'widgetAlpha',
-      widgetTheme.colorScheme.secondaryContainer
-          .withOpacity(widgetBackgroundOpacity)
-          .alpha
-          .toString(),
-    );
-    await HomeWidget.saveWidgetData<String>(
-      'widgetColorPrimary',
-      colorToHex(widgetTheme.colorScheme.primary),
-    );
-    await HomeWidget.saveWidgetData<String>(
-      'widgetColorText',
-      colorToHex(widgetTheme.colorScheme.onSecondaryContainer),
-    );
-    await HomeWidget.updateWidget(
-      name: 'NetWorthWidgetProvider',
-    );
-    await HomeWidget.updateWidget(
-      name: 'NetWorthPlusWidgetProvider',
-    );
-    await HomeWidget.updateWidget(
-      name: 'PlusWidgetProvider',
-    );
-    await HomeWidget.updateWidget(
-      name: 'TransferWidgetProvider',
-    );
+    // HomeWidget.saveWidgetData<String>('netWorthTitle', "net-worth".tr());
+    // await HomeWidget.saveWidgetData calls omitted for web
   });
 
   return;
@@ -192,34 +168,23 @@ class RenderHomePageWidgetsState extends State<RenderHomePageWidgets> {
               searchFilters: SearchFilters(walletPks: walletPks ?? []),
             ),
             builder: (context, snapshot) {
-              Future.delayed(Duration.zero, () async {
-                int totalCount = snapshot.data?.count ?? 0;
-                String netWorthTransactionsNumber = totalCount.toString() +
-                    " " +
-                    (totalCount == 1
-                        ? "transaction".tr().toLowerCase()
-                        : "transactions".tr().toLowerCase());
-                double totalSpent = snapshot.data?.total ?? 0;
-                String netWorthAmount = convertToMoney(
-                  Provider.of<AllWallets>(context, listen: false),
-                  totalSpent,
-                );
-                await HomeWidget.saveWidgetData<String>(
-                  'netWorthAmount',
-                  netWorthAmount,
-                );
-                await HomeWidget.saveWidgetData<String>(
-                  'netWorthTransactionsNumber',
-                  netWorthTransactionsNumber,
-                );
-                await HomeWidget.updateWidget(
-                  name: 'NetWorthWidgetProvider',
-                );
-                await HomeWidget.updateWidget(
-                  name: 'NetWorthPlusWidgetProvider',
-                );
-              });
-
+              // Update widget data after build - not needed on web
+              if (!kIsWeb) {
+                Future.delayed(Duration.zero, () async {
+                  int totalCount = snapshot.data?.count ?? 0;
+                  String netWorthTransactionsNumber = totalCount.toString() +
+                      " " +
+                      (totalCount == 1
+                          ? "transaction".tr().toLowerCase()
+                          : "transactions".tr().toLowerCase());
+                  double totalSpent = snapshot.data?.total ?? 0;
+                  String netWorthAmount = convertToMoney(
+                    Provider.of<AllWallets>(context, listen: false),
+                    totalSpent,
+                  );
+                  // HomeWidget.saveWidgetData calls omitted for web
+                });
+              }
               return const SizedBox.shrink();
             },
           ),

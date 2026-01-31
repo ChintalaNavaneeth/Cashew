@@ -11,7 +11,6 @@ import 'package:budget/widgets/budgetContainer.dart';
 import 'package:budget/widgets/openBottomSheet.dart';
 import 'package:budget/widgets/openPopup.dart';
 import 'package:budget/widgets/selectItems.dart';
-import 'package:carousel_slider/carousel_slider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:budget/widgets/util/widgetSize.dart';
@@ -141,23 +140,8 @@ class _HomePageBudgetsState extends State<HomePageBudgets> {
                             ),
                           ),
                         )
-                      : CarouselSlider(
-                          options: CarouselOptions(
-                            height: height,
-                            enableInfiniteScroll: false,
-                            enlargeCenterPage: true,
-                            enlargeStrategy: CenterPageEnlargeStrategy.zoom,
-                            viewportFraction: 0.95,
-                            clipBehavior: Clip.none,
-                            // onPageChanged: (index, reason) {
-                            //   if (index == snapshot.data!.length) {
-                            //     pushRoute(context,
-                            //         AddBudgetPage());
-                            //   }
-                            // },
-                            enlargeFactor: 0.3,
-                          ),
-                          items: budgetItems,
+                      : PageView(
+                          children: budgetItems,
                         ),
                 ),
               ],

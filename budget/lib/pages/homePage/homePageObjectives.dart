@@ -14,7 +14,6 @@ import 'package:budget/widgets/openBottomSheet.dart';
 import 'package:budget/widgets/openPopup.dart';
 import 'package:budget/widgets/selectItems.dart';
 import 'package:budget/widgets/util/widgetSize.dart';
-import 'package:carousel_slider/carousel_slider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:budget/pages/addButton.dart';
@@ -165,17 +164,8 @@ class _HomePageObjectivesState extends State<HomePageObjectives> {
                                 ),
                               ),
                             )
-                          : CarouselSlider(
-                              options: CarouselOptions(
-                                height: height,
-                                enableInfiniteScroll: false,
-                                enlargeCenterPage: true,
-                                enlargeStrategy: CenterPageEnlargeStrategy.zoom,
-                                viewportFraction: 0.95,
-                                clipBehavior: Clip.none,
-                                enlargeFactor: 0.3,
-                              ),
-                              items: objectiveItems,
+                          : PageView(
+                              children: objectiveItems,
                             ),
                     ),
                   ],
